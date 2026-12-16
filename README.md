@@ -54,6 +54,31 @@ At this point (if you're curious), you can view the resulting configuration file
 cat ~/.opencodereview/config.json
 ```
 
+### Test communication with the LLM
+
+Sometimes, you might be wondering whether the container can still access the LLM you configured.
+In those situations, you can run this `... llm test` command.
+
+```sh
+$ docker run --rm -it \
+  -v ~/.opencodereview:/root/.opencodereview \
+  ghcr.io/eecavanna/open-code-review:main llm test
+```
+
+<details>
+<summary>Show/hide example output</summary>
+
+```yaml
+Source: OCR config file
+URL:    ...
+Model:  ...
+I am open-code-review, a code review assistant developed by Alibaba that runs in your command-line environment.
+✓ Connection test successful
+✓ Tool-call round trip verified
+```
+
+</details>
+
 ### Start a code review
 
 It's time to do a code review.
