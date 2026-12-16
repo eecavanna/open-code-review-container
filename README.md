@@ -1,2 +1,131 @@
 # open-code-review-container
-Container image for Open Code Review
+
+This repository container a `Dockerfile` that can be used to build a container image
+that includes [Open Code Review](https://github.com/alibaba/open-code-review) (`ocr`).
+Open Code Review is an AI-powered code review CLI that reads Git diffs, sends them to
+a Large Language Model (LLM), and generates review feedback.
+
+Pre-built images are hosted on GitHub Container Registry (GHCR):
+
+- `ghcr.io/eecavanna/open-code-review:main` — latest build from `main` branch
+- `ghcr.io/eecavanna/open-code-review:<version>` — release builds (e.g. `:1.0.0`)
+
+## Usage
+
+Here's how you can start a container based on either of those images.
+
+### Prerequisites
+
+- **Docker** is installed
+- You have an **API key** for an LLM access provider (e.g. OpenAI)
+
+### Create config directory
+
+Open Code Review stores its configuration file at `~/.opencodereview/config.json` (within the container).
+In order to preserve the configuration across container instances, we'll mount a local directory at
+that path. Here, we'll just create the local directory (Open Code Review will populate it).
+
+```sh
+mkdir -p ~/.opencodereview
+```
+
+> You can create the directory anywhere on your local computer, as long as you adjust
+> the local path part of `docker run`'s `-v` option below accordingly.
+
+### Configure Open Code Review (one time setup)
+
+```sh
+docker run --rm -it \
+  -v ~/.opencodereview:/root/.opencodereview \
+  --entrypoint sh \
+  ghcr.io/eecavanna/open-code-review:main -c '
+    ocr config set provider anthropic &&
+    ocr config set model claude-opus-4-6 &&
+    ocr config set providers.anthropic.api_key "$ANTHROPIC_API_KEY"
+  '
+```
+
+For OpenAI-compatible providers, set `provider openai` and `providers.openai.api_key` instead.
+
+### Start a code review
+
+Here, we mount the current directory at `/code` within the container,
+and run `ocr review` (with or without additional arguments) there.
+
+The container's entrypoint is `ocr`, so any additional options appended
+to these commands will be passed to `ocr`.
+
+```sh
+# Review all uncommitted changes.
+docker run --rm -it \
+  -v ~/.opencodereview:/root/.opencodereview \
+  -v "$PWD":/code -w /code \
+  ghcr.io/eecavanna/open-code-review:main review
+```
+
+```sh
+# Review the current branch with respect to the `main` branch.
+docker run --rm -it \
+  -v ~/.opencodereview:/root/.opencodereview \
+  -v "$PWD":/code -w /code \
+  ghcr.io/eecavanna/open-code-review:main review --from main
+```
+
+```sh
+# Review a specific commit.
+docker run --rm -it \
+  -v ~/.opencodereview:/root/.opencodereview \
+  -v "$PWD":/code -w /code \
+  ghcr.io/eecavanna/open-code-review:main review --commit abc123
+```
+
+The full list of CLI options is available in the
+[CLI Reference](https://open-codereview.ai/docs/cli-reference)
+section of the Open Code Review documentation.
+
+### Shell alias
+
+Once you understand the structure of the `docker run` command,
+you can save yourself some typing and cognitive load by abstracting
+the command in a shell function (or, alternatively, a shell alias).
+
+Here's how you can make a shell function called `ocr` that runs the
+`docker run` command. It appends any additional arguments you pass in.
+You can stick this in your `~/.zshrc` file (or similar).
+
+```sh
+ocr() {
+  docker run --rm -it \
+    -v ~/.opencodereview:/root/.opencodereview \
+    -v "$PWD":/workspace \
+    -w /workspace \
+    ghcr.io/eecavanna/open-code-review:main "$@"
+}
+```
+
+Then use it as if the Open Code Review CLI were [installed locally](https://open-codereview.ai/docs/installation):
+
+```sh
+ocr review --from main
+ocr review --preview
+ocr --help
+```
+
+### Inspect review sessions
+
+Reviews are saved as sessions under the mounted configuration directory. You can view them with:
+
+```sh
+docker run --rm -it \
+  -v ~/.opencodereview:/root/.opencodereview \
+  ghcr.io/eecavanna/open-code-review:main session list
+```
+
+## Build image locally
+
+Here's how you can build the container image locally, based on the contents of the repository.
+
+```sh
+docker build -t open-code-review:local .
+docker run --rm open-code-review:local --version
+```
