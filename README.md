@@ -105,7 +105,15 @@ docker run --rm -it \
 ```
 
 ```sh
-# Review a specific commit.
+# Review the latest commit on the current branch.
+docker run --rm -it \
+  -v ~/.opencodereview:/root/.opencodereview \
+  -v "$PWD":/code -w /code \
+  ghcr.io/eecavanna/open-code-review:main review --commit HEAD
+```
+
+```sh
+# Review an arbitrary commit.
 docker run --rm -it \
   -v ~/.opencodereview:/root/.opencodereview \
   -v "$PWD":/code -w /code \
