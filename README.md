@@ -37,7 +37,6 @@ mkdir -p ~/.opencodereview
 ```sh
 docker run --rm -it \
   -v ~/.opencodereview:/root/.opencodereview \
-  --entrypoint sh \
   ghcr.io/eecavanna/open-code-review:main config provider
 ```
 
@@ -56,8 +55,8 @@ cat ~/.opencodereview/config.json
 
 ### Test communication with the LLM
 
-Sometimes, you might be wondering whether the container can still access the LLM you configured.
-In those situations, you can run this `... llm test` command.
+Sometimes, you might be wondering whether the container can still access the LLM access provider
+you configured. In those situations, you can run this `... llm test` command to test it out.
 
 ```sh
 $ docker run --rm -it \
@@ -116,6 +115,20 @@ docker run --rm -it \
 The full list of CLI options is available in the
 [CLI Reference](https://open-codereview.ai/docs/cli-reference)
 section of the Open Code Review documentation.
+
+> [!TIP]
+> If your LLM access provider is **rate limiting** Open Code Review,
+> it might be because Open Code Review is reviewing too many things
+> in parallel. You can append `--concurrency 4` to have it review
+> only up to four things at once (the default is `8`).
+>
+> ```sh
+> docker run --rm -it \
+>  -v ~/.opencodereview:/root/.opencodereview \
+>  -v "$PWD":/code -w /code \
+>  ghcr.io/eecavanna/open-code-review:main review --commit abc123 \
+>  --concurrency 4
+>
 
 ### Shell alias
 
