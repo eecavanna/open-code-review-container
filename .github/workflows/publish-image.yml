@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - README.md  # don't run if only the README changed
   release:
     types:
       - published
@@ -11,6 +13,7 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 20  # default is 360 (6 hours)
     permissions:
       contents: read
       packages: write
