@@ -1,6 +1,6 @@
 # open-code-review-container
 
-This repository container a `Dockerfile` that can be used to build a container image
+This repository contains a `Dockerfile` that can be used to build a container image
 that includes [Open Code Review](https://github.com/alibaba/open-code-review) (`ocr`).
 Open Code Review is an AI-powered code review CLI that reads Git diffs, sends them to
 a Large Language Model (LLM), and generates review feedback.
@@ -21,9 +21,9 @@ Here's how you can start a container based on either of those images.
 
 ### Create config directory
 
-Open Code Review stores its configuration file at `~/.opencodereview/config.json` (within the container).
-In order to preserve the configuration across container instances, we'll mount a local directory at
-that path. Here, we'll just create the local directory (Open Code Review will populate it).
+Open Code Review stores its [configuration](https://open-codereview.ai/docs/configuration) file at
+`~/.opencodereview/config.json` (within the container). In order to preserve the configuration file
+across container instances, we'll mount a local directory at that path.
 
 ```sh
 mkdir -p ~/.opencodereview
@@ -38,16 +38,25 @@ mkdir -p ~/.opencodereview
 docker run --rm -it \
   -v ~/.opencodereview:/root/.opencodereview \
   --entrypoint sh \
-  ghcr.io/eecavanna/open-code-review:main -c '
-    ocr config set provider anthropic &&
-    ocr config set model claude-opus-4-6 &&
-    ocr config set providers.anthropic.api_key "$ANTHROPIC_API_KEY"
-  '
+  ghcr.io/eecavanna/open-code-review:main config provider
 ```
 
-For OpenAI-compatible providers, set `provider openai` and `providers.openai.api_key` instead.
+That will launch an interactive configuration TUI (terminal user interface),
+which you can use to configure Open Code Review.
+
+> [!TIP]
+> At the "Select a provider" prompt, press the left/right arrows to switch between
+> "Official", "Custom", and "Manual" panels.
+
+At this point (if you're curious), you can view the resulting configuration file at:
+
+```sh
+cat ~/.opencodereview/config.json
+```
 
 ### Start a code review
+
+It's time to do a code review.
 
 Here, we mount the current directory at `/code` within the container,
 and run `ocr review` (with or without additional arguments) there.
