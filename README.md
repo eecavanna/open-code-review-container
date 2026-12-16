@@ -175,6 +175,28 @@ docker run --rm -it \
   ghcr.io/eecavanna/open-code-review:main session list
 ```
 
+### View sessions in the Web GUI
+
+Open Code Review has a [built-in web GUI](https://open-codereview.ai/docs/viewer) that you can use
+to view the review sessions stored in `~/.opencodereview/sessions/` on your host machine.
+
+You can launch it by running this command (typically done in a separate terminal window, since it
+will take over the terminal until you stop the container):
+
+```sh
+docker run --rm \
+  -v ~/.opencodereview:/root/.opencodereview \
+  -p 5483:5483 \
+  ghcr.io/eecavanna/open-code-review:main viewer --addr :5483 --open=never
+```
+
+> The `--open=never` tells it not to try to launch a web browser within the container.
+
+Then, visit <http://localhost:5483> in your web browser to access it. I recommend
+clicking on a session ID and looking at the token usage metrics and review comments.
+
+When you're done using it, you can press `^C` to stop the container.
+
 ## Build image locally
 
 Here's how you can build the container image locally, based on the contents of the repository.
