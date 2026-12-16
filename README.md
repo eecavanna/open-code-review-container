@@ -144,8 +144,7 @@ You can stick this in your `~/.zshrc` file (or similar).
 ocr() {
   docker run --rm -it \
     -v ~/.opencodereview:/root/.opencodereview \
-    -v "$PWD":/workspace \
-    -w /workspace \
+    -v "$PWD":/code -w /code \
     ghcr.io/eecavanna/open-code-review:main "$@"
 }
 ```
