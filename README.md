@@ -1,9 +1,11 @@
 # open-code-review-container
 
 This repository contains a `Dockerfile` that can be used to build a container image
-that includes [Open Code Review](https://github.com/alibaba/open-code-review) (`ocr`).
-Open Code Review is an AI-powered code review CLI that reads Git diffs, sends them to
-a Large Language Model (LLM), and generates review feedback.
+that includes [Open Code Review](https://github.com/alibaba/open-code-review) (OCR),
+an AI-powered code review tool created by a team at Alibaba.
+
+Open Code Review reads Git diffs, sends them to a Large Language Model (LLM),
+generates review feedback, and has a web GUI for exploring past review sessions.
 
 Pre-built images are hosted on GitHub Container Registry (GHCR):
 
